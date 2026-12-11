@@ -70,31 +70,34 @@ El catálogo calcula la disponibilidad a partir del préstamo activo. El índice
 
 ## 6. Verificación ejecutada
 
-Se comprobó la importación de `psycopg2` 2.9.9 con Python 3.12.16 en Conda `mig`. La resolución por nombre de Conda devolvió `NoWritableEnvsDirError` en esta sesión. Se usó `conda run -p "$HOME/odoo-lab/envs/mig" python` para verificar con el mismo entorno.
+Ricardo Arturo Zermeño Saracho realizó la verificación en su Mac con el entorno Conda `$HOME/odoo-lab/envs/mig`, ejecutado por ruta, y el controlador `psycopg2` 2.9.9.
 
-| Verificación | Resultado real |
+| Verificación | Resultado confirmado |
 | --- | --- |
-| Ejecución sin `DATABASE_URL` | **5 pruebas ejecutadas y aprobadas**. La preparación de la clase con 11 pruebas de integración se omitió por falta de URL de pruebas. |
-| Ejecución con la URL de la aplicación | **5 aprobadas** y un error de preparación esperado. La suite rechazó la base de la aplicación antes de conectarse. |
-| Ejecución con la URL de pruebas | **5 aprobadas** y un error de preparación. La conexión se bloqueó antes de ejecutar las 11 pruebas de integración. |
-| Inicialización y arranque | Pendientes. `psql` recibió `Operation not permitted` tanto por TCP a `127.0.0.1:5432` como por el socket local. También se denegó abrir un puerto HTTP de loopback. |
-| Compilación de Python | `python -m compileall -q app.py tests` terminó con código 0 en `mig`. |
+| Bases locales | Se crearon `biblioteca_escolar_ais` para la aplicación y `biblioteca_escolar_ais_pruebas` para las pruebas. |
+| Inicialización y arranque | `app.py --init-db` inicializó el esquema de la aplicación. El servidor arrancó en `http://127.0.0.1:8000`. |
+| Suite con PostgreSQL | **16 pruebas aprobadas en 0.910 segundos**, sin omisiones. Se ejecutaron 11 pruebas de integración y 5 de configuración y presentación. |
+| Control de versiones | `git status --short` no devolvió cambios después de las pruebas. |
 
-Las pruebas de integración implementadas cubren altas, duplicados, referencias, préstamos, concurrencia con dos conexiones, devoluciones, historial, vencimiento, persistencia y el flujo de los formularios por HTTP en un puerto libre. Queda por confirmar desde una sesión con acceso local que PostgreSQL acepte conexiones, que el usuario tenga permiso para crear las bases exclusivas y que esas 11 pruebas pasen. La sesión no modificó las bases del equipo.
+Las pruebas confirmaron el flujo HTTP con los formularios reales, las altas, el catálogo, el historial, el vencimiento y la persistencia. También comprobaron que una devolución repetida conserva su fecha original y que dos solicitudes simultáneas para el mismo ejemplar dejan un solo préstamo activo.
 
 ## 7. Manual breve de usuario
 
 ### Preparar y arrancar
 
-Desde la raíz del repositorio, crea las bases exclusivas una vez con un usuario local autorizado. Los ejemplos usan la configuración local de autenticación. Proporciona en privado cualquier credencial que tu instalación requiera.
+Ejecuta los comandos desde la raíz del repositorio. La creación de bases es una operación de primera vez y requiere un usuario local autorizado. El bloque crea solo las bases que falten. Los ejemplos usan la autenticación local del equipo. Proporciona en privado cualquier credencial que tu instalación requiera.
 
 ```sh
-export CONDA_ENVS_PATH="$HOME/odoo-lab/envs"
-createdb -h 127.0.0.1 biblioteca_escolar_ais
-createdb -h 127.0.0.1 biblioteca_escolar_ais_pruebas
+export MIG_ENV="$HOME/odoo-lab/envs/mig"
+psql -X -h 127.0.0.1 -p 5432 -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+SELECT format('CREATE DATABASE %I', bases.nombre)
+FROM (VALUES ('biblioteca_escolar_ais'), ('biblioteca_escolar_ais_pruebas')) AS bases(nombre)
+WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_database WHERE datname = bases.nombre)
+\gexec
+SQL
 export DATABASE_URL='postgresql://127.0.0.1/biblioteca_escolar_ais'
-conda run -n mig python app.py --init-db
-conda run -n mig python app.py --host 127.0.0.1 --port 8000
+conda run -p "$MIG_ENV" python app.py --init-db
+conda run -p "$MIG_ENV" python app.py --host 127.0.0.1 --port 8000
 ```
 
 Abre [Biblioteca Escolar](http://127.0.0.1:8000) en el navegador. Para detener el servidor, presiona Ctrl+C en la terminal.
@@ -109,19 +112,24 @@ Abre [Biblioteca Escolar](http://127.0.0.1:8000) en el navegador. Para detener e
 
 ### Base de datos, demostración y pruebas
 
-Los datos quedan en el servidor local de PostgreSQL, en el esquema `public` de la base indicada por `DATABASE_URL`. Para usar datos ficticios precargados, crea la base separada de demostración y arranca con `--demo`.
+Los datos quedan en el servidor local de PostgreSQL, en el esquema `public` de la base indicada por `DATABASE_URL`. Para usar datos ficticios precargados, crea la base de demostración la primera vez y arranca con `--demo` cuando el puerto `8000` esté libre.
 
 ```sh
-createdb -h 127.0.0.1 biblioteca_escolar_ais_demo
-DATABASE_URL='postgresql://127.0.0.1/biblioteca_escolar_ais_demo' conda run -n mig python app.py --host 127.0.0.1 --port 8000 --demo
+export MIG_ENV="$HOME/odoo-lab/envs/mig"
+psql -X -h 127.0.0.1 -p 5432 -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+SELECT format('CREATE DATABASE %I', 'biblioteca_escolar_ais_demo')
+WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_database WHERE datname = 'biblioteca_escolar_ais_demo')
+\gexec
+SQL
+DATABASE_URL='postgresql://127.0.0.1/biblioteca_escolar_ais_demo' conda run -p "$MIG_ENV" python app.py --host 127.0.0.1 --port 8000 --demo
 ```
 
-En otra terminal, desde el repositorio, la suite usa la base exclusiva de pruebas. Si Conda devuelve `NoWritableEnvsDirError` al usar el nombre, sustituye `-n mig` por `-p "$HOME/odoo-lab/envs/mig"` en el comando correspondiente.
+En otra terminal, desde el repositorio, la suite usa la base exclusiva de pruebas.
 
 ```sh
-export CONDA_ENVS_PATH="$HOME/odoo-lab/envs"
-DATABASE_URL='postgresql://127.0.0.1/biblioteca_escolar_ais_pruebas' conda run -n mig python -m unittest discover -s tests -v
-conda run -n mig python -m compileall -q app.py tests
+export MIG_ENV="$HOME/odoo-lab/envs/mig"
+DATABASE_URL='postgresql://127.0.0.1/biblioteca_escolar_ais_pruebas' conda run -p "$MIG_ENV" python -m unittest discover -s tests -v
+conda run -p "$MIG_ENV" python -m compileall -q app.py tests
 git status --short
 ```
 
