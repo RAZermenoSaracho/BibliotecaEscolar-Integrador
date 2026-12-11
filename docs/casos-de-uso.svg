@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="480" viewBox="0 0 920 480" role="img" aria-labelledby="titulo descripcion">
+  <title id="titulo">Diagrama UML de casos de uso de Biblioteca Escolar</title>
+  <desc id="descripcion">El bibliotecario puede registrar alumnos y ejemplares, consultar el catálogo, registrar préstamos y devoluciones, y consultar el historial.</desc>
+  <rect width="920" height="480" fill="#fff"/>
+  <rect x="320" y="24" width="564" height="432" rx="6" fill="#f1f6f1" stroke="#244f43" stroke-width="2"/>
+  <g fill="none" stroke="#486b61" stroke-width="1.6">
+    <path d="M157 240 L452 106 M157 240 L452 166 M157 240 L452 226 M157 240 L452 286 M157 240 L452 346 M157 240 L452 406"/>
+  </g>
+  <g fill="#fff" stroke="#244f43" stroke-width="1.8">
+    <ellipse cx="638" cy="106" rx="186" ry="23"/>
+    <ellipse cx="638" cy="166" rx="186" ry="23"/>
+    <ellipse cx="638" cy="226" rx="186" ry="23"/>
+    <ellipse cx="638" cy="286" rx="186" ry="23"/>
+    <ellipse cx="638" cy="346" rx="186" ry="23"/>
+    <ellipse cx="638" cy="406" rx="186" ry="23"/>
+  </g>
+  <g fill="none" stroke="#244f43" stroke-width="3" stroke-linecap="round">
+    <circle cx="116" cy="211" r="15"/>
+    <path d="M116 226 V259 M88 240 H157 M116 259 L95 283 M116 259 L137 283"/>
+  </g>
+  <g fill="#19332d" font-family="system-ui, sans-serif" text-anchor="middle" font-size="18">
+    <text x="602" y="58" font-size="23" font-weight="700">Biblioteca Escolar</text>
+    <text x="116" y="314" font-weight="700">Bibliotecario</text>
+    <text x="638" y="112">Registrar alumno</text>
+    <text x="638" y="172">Registrar ejemplar</text>
+    <text x="638" y="232">Consultar catálogo y disponibilidad</text>
+    <text x="638" y="292">Registrar préstamo</text>
+    <text x="638" y="352">Registrar devolución</text>
+    <text x="638" y="412">Consultar historial y vencidos</text>
+  </g>
+</svg>

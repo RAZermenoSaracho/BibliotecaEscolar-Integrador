@@ -1,0 +1,55 @@
+:root {
+  color-scheme: light;
+  font: 100%/1.55 system-ui, sans-serif;
+  color: #19332d;
+  background: #f5f6ef;
+  --borde: #cbd7cc;
+  --acento: #205b48;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--acento); }
+:focus-visible { outline: 3px solid #b1591e; outline-offset: 3px; }
+
+.contenedor {
+  width: min(70rem, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+header { background: #173d34; color: #fff; }
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .7rem 2rem;
+  padding-block: 1rem;
+}
+
+.marca { color: #fff; font-size: 1.3rem; font-weight: 750; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
+nav a { color: #fff; padding: .4rem .65rem; border-radius: .4rem; text-decoration: none; }
+nav a:hover, nav a[aria-current="page"] { background: #e4eee1; color: #173d34; }
+
+main { padding-block: clamp(1.25rem, 4vw, 3rem); }
+h1 { margin: 0 0 1rem; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; }
+.panel, .tabla, .aviso { background: #fff; border: 1px solid var(--borde); border-radius: .6rem; }
+.panel { max-width: 33rem; display: grid; gap: .55rem; padding: clamp(1rem, 3vw, 1.6rem); }
+label { font-weight: 650; }
+input, select, button { font: inherit; border-radius: .35rem; }
+input, select { border: 1px solid #72877b; padding: .55rem .7rem; width: 100%; margin-bottom: .6rem; }
+button { background: var(--acento); color: #fff; border: 0; padding: .5rem .8rem; cursor: pointer; }
+button:hover { background: #163e30; }
+.panel button { justify-self: start; }
+
+.tabla { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .75rem .95rem; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #e7eee4; }
+tbody tr + tr { border-top: 1px solid var(--borde); }
+.estado { display: inline-block; border-radius: .35rem; background: #e8eeed; padding: .12rem .5rem; font-weight: 650; }
+.disponible, .devuelto, .exito { background: #e0f0e5; color: #1d5337; }
+.prestado, .activo { background: #fff0cf; color: #693e07; }
+.vencido, .error { background: #fde7e2; color: #802a20; }
+.aviso { padding: .75rem 1rem; }
